@@ -2,7 +2,7 @@
 SHELL = /bin/bash
 .SHELLFLAGS += -e
 
-CXX_FLAGS := $(CPPFLAGS) $(CXXFLAGS) -std=c++14 -g -O2
+CXX_FLAGS := -std=c++14 -g -O2 $(CPPFLAGS) $(CXXFLAGS)
 RM := rm -rf
 CP := cp -rf
 MKDIR := mkdir
