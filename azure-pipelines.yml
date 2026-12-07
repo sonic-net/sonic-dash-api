@@ -26,7 +26,7 @@ stages:
   - template: .azure-pipelines/build-template.yml
     parameters:
       arch: amd64
-      pool: sonicso1ES-amd64
+      pool: sonicso1ES-amd64-submod
       debian_version: ${{ parameters.debian_version }}
       artifact_name: sonic-dash-api
 
@@ -78,7 +78,7 @@ stages:
   - template: .azure-pipelines/build-template.yml
     parameters:
       arch: amd64
-      pool: sonicso1ES-amd64
+      pool: sonicso1ES-amd64-submod
       debian_version: trixie
       artifact_name: sonic-dash-api-trixie
   - template: .azure-pipelines/build-template.yml
