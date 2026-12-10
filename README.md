@@ -5,6 +5,43 @@ This repository hosts the DASH API definition for the SONiC project. The schema 
 The [Bazel source build](bazel/README.md) generates C++ and Python bindings and
 builds native Trixie runtime and debug tar archives for AMD64 and ARM64.
 
+## Merge queue CI
+
+The `master` merge queue validates the combined queue commit with the existing
+Bazel AMD64 and ARM64 jobs. Bazel remains optional on ordinary pull requests,
+which still run the existing Azure build/test pipeline and EasyCLA verification.
+
+Azure's existing all-branches trigger also includes `gh-readonly-queue/master/*`.
+For these queue refs, `Build` is skipped and its dependent `BuildArm` and
+`BuildTrixie` stages skip as well. The independent, agentless `MergeQueue` stage
+acknowledges the commit so the required `sonic-net.sonic-dash-api` check can
+complete successfully, without installing dependencies or building packages.
+All other refs retain the existing Azure build behavior.
+
+The GitHub Actions `Bazel merge queue` check passes immediately on pull requests
+without waiting for their optional Bazel runs. On merge groups, it requires both
+native Bazel jobs to succeed. Failed, cancelled, skipped, or missing Bazel results
+fail the gate. The existing 45-minute job timeouts and concurrency are unchanged.
+
+After merging this change, administrators must configure `master`:
+
+1. Keep the existing required `sonic-net.sonic-dash-api` and `EasyCLA` checks.
+2. Add `Bazel merge queue` from GitHub Actions as a required status check, not
+   the internal `bazel` job. Do not require `Bazel (AMD64)` or `Bazel (ARM64)`,
+   which would also make Bazel mandatory on pull requests.
+3. Confirm the EasyCLA GitHub App has read access to merge queues and approve any
+   pending permission update, following the
+   [EasyCLA merge-queue instructions](https://docs.linuxfoundation.org/lfx/easycla/v2-current/configuring-merge-queue-on-github-for-branch-protection).
+   Without that permission, its queue check can remain **Expected**.
+4. Enable **Require merge queue**. Start with squash merging, build concurrency
+   1, minimum/maximum merge size 1, a 90-minute status-check timeout, and
+   **Only merge non-failing pull requests** enabled.
+
+These workflow changes do not modify repository settings or app permissions.
+Validate a real merge-group run after enabling the queue: Azure should run only
+`MergeQueue`, EasyCLA should report its result, and the Bazel gate should wait
+for successful AMD64 and ARM64 validation.
+
 ## Protobuf Convention
 
 1. File name use underscore case, E.G. `acl_rule.proto`
