@@ -1,0 +1,18 @@
+{
+  "sonic-dash-api": {
+    "repository": "sonic-net/sonic-dash-api",
+    "branch": "master",
+    "workflow": ".github/workflows/bazel.yml",
+    "adapter": "reviewed",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "legacy_repository": "securely1g/sonic-dash-api",
+    "mode": "native",
+    "patches": [
+      "0001-module-version.patch"
+    ],
+    "overlay": []
+  }
+}
